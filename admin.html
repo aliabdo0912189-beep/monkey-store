@@ -1,387 +1,55 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111111">
-<title>MONKEY | لوحة إدارة المتجر</title>
+<meta name="description" content="MONKEY متجر قطع غيار السيارات والإلكترونيات ومستلزمات السيارات">
+<title>MONKEY | المتجر</title>
 <style>
-:root {
-  --bg:#111;--panel:#1c1c1c;--panel2:#252525;
-  --orange:#ff7900;--text:#fff;--muted:#aaa;
-  --border:#383838;--red:#e74c3c;--green:#27ae60;
-}
-*{box-sizing:border-box}
-body{margin:0;padding:20px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-.container{max-width:1100px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px}
-.logo{font-size:28px;font-weight:bold;color:var(--orange)}
-.subtitle{color:var(--muted);font-size:13px;margin-top:5px}
-h2{font-size:20px;margin-top:0}
-h3{font-size:17px;color:var(--orange)}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:20px;margin-bottom:18px}
-input,select,textarea{width:100%;background:#111;color:white;border:1px solid #444;padding:12px;border-radius:8px;margin:7px 0 14px;font-size:15px}
-textarea{min-height:90px;resize:vertical}
-label{font-size:14px;color:#ddd}
-button{border:0;border-radius:8px;padding:12px 18px;font-size:14px;font-weight:bold;cursor:pointer}
-.primary{background:var(--orange);color:#111}
-.secondary{background:#444;color:white}
-.danger{background:var(--red);color:white}
-.success{background:var(--green);color:white}
-button:disabled{opacity:.5;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.hidden{display:none!important}
-.message{padding:12px;border-radius:8px;margin:10px 0;font-size:14px}
-.error{background:#572020;color:#ffdada}
-.info{background:#263b29;color:#d8ffdf}
-.product{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.product img{width:85px;height:85px;object-fit:cover;border-radius:8px;background:#111}
-.product-info{flex:1;min-width:160px}
-.product-info strong{display:block;margin-bottom:7px}
-.product-info small{color:var(--muted);line-height:1.8}
-.actions{display:flex;gap:7px;flex-wrap:wrap}
-.section-title{color:var(--orange);border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:18px}
-.checkbox-row{display:flex;align-items:center;gap:10px;margin:10px 0 16px}
-.checkbox-row input{width:auto;margin:0;accent-color:var(--orange)}
-.preview{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
-.preview-item{position:relative;width:96px;height:96px}
-.preview-item img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #555;display:block}
-.preview-remove{position:absolute;top:-7px;left:-7px;width:26px;height:26px;padding:0;border-radius:50%;background:#e74c3c;color:#fff;border:2px solid #111;font-size:19px;line-height:22px;display:grid;place-items:center;z-index:2;cursor:pointer}
-.note{color:var(--muted);font-size:12px;line-height:1.8}
-hr{border:0;border-top:1px solid var(--border);margin:20px 0}
-@media(max-width:600px){body{padding:12px}.panel{padding:14px}.product{align-items:flex-start}.actions{width:100%}}
+:root{--bg:#111;--panel:#1d1d1d;--panel2:#252525;--orange:#ff8500;--orange2:#ffae42;--muted:#aaa;--line:#383838}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;padding-bottom:78px;background:var(--bg);color:#fff;font-family:Arial,Tahoma,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+header{position:sticky;top:0;z-index:100;background:#191919;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--orange)}.brand-row{display:flex;align-items:center;gap:10px}.logo{color:var(--orange);font-size:24px;font-weight:bold}.tagline{color:#bbb;font-size:11px;margin-top:3px}.header-actions{display:flex;align-items:center;gap:8px}.icon-btn{width:40px;height:40px;border:1px solid #555;color:var(--orange2);background:#242424;border-radius:10px;font-size:20px;display:grid;place-items:center;position:relative}.cart-open{background:var(--orange);color:#111;border-color:var(--orange)}#cartCount{position:absolute;top:-6px;left:-6px;background:#fff;color:#111;border-radius:50%;min-width:18px;height:18px;font-size:10px;display:grid;place-items:center;font-weight:bold}
+.hero{text-align:center;padding:24px 12px;background:linear-gradient(145deg,#292929,#111)}.hero h1{color:var(--orange);font-size:25px;margin:0 0 9px}.hero p{color:#ccc;line-height:1.8;font-size:13px;margin:0 0 14px}.search{width:94%;max-width:540px;padding:12px;border:1px solid var(--orange);border-radius:11px;background:#222;color:#fff;outline:none}.section{padding:16px}.section h2{color:var(--orange2);font-size:19px;margin:0 0 12px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filter{padding:8px 13px;border:1px solid var(--orange);background:#222;color:var(--orange2);border-radius:20px}.filter.active{background:var(--orange);color:#111;font-weight:bold}.car-filters{display:flex;gap:8px;margin:12px 0}.car-filters select{min-width:0;flex:1;padding:10px;border:1px solid #555;border-radius:9px;background:#222;color:white}.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{min-width:0;background:#202020;border:1px solid var(--line);border-radius:12px;overflow:hidden}.product-photo{display:block;width:100%;height:125px;padding:5px;border:0;border-radius:0;background:#292929;cursor:zoom-in}.product-photo img{width:100%;height:100%;object-fit:contain}.product-body{padding:9px}.product h3{font-size:14px;margin:3px 0 5px;overflow-wrap:anywhere}.product p{color:#aaa;font-size:11px;line-height:1.5;min-height:24px;margin:3px 0}.product-meta{color:#999;font-size:10px;min-height:12px}.condition{display:inline-block;color:var(--orange2);font-size:10px;margin:4px 0}.product-bottom{display:flex;flex-direction:column;gap:7px;margin-top:7px}.price{color:var(--orange);font-size:13px;font-weight:bold}.order-btn{width:100%;padding:9px;border:0;border-radius:8px;background:var(--orange);color:#111;font-size:12px;font-weight:bold}.image-count{display:block;color:#999;font-size:10px;margin-top:5px}.empty{grid-column:1/-1;padding:25px 10px;text-align:center;color:#bbb;border:1px dashed #555;border-radius:12px;line-height:1.8}
+.shipping-note,.about{margin:16px;padding:14px;background:#202020;border-right:3px solid var(--orange);color:#ccc;line-height:1.8;border-radius:8px}.about{border:1px solid var(--orange)}.about summary{text-align:center;color:var(--orange2);font-weight:bold;cursor:pointer}.about a{color:var(--orange2);text-decoration:none;direction:ltr;display:inline-block}footer{padding:18px;text-align:center;color:#aaa;background:#1b1b1b;margin-top:25px;font-size:12px;line-height:1.8}footer h3{color:var(--orange)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:150;display:grid;grid-template-columns:repeat(4,1fr);background:#191919;border-top:1px solid var(--orange);padding:7px 5px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #0008}.bottom-nav button{border:0;background:transparent;color:#ccc;font-size:11px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:4px}.bottom-nav button span:first-child{font-size:19px;color:var(--orange2)}
+.drawer-backdrop{position:fixed;inset:0;background:#000b;z-index:500}.drawer{position:fixed;top:0;right:0;bottom:0;width:min(82vw,330px);z-index:501;background:#191919;border-left:2px solid var(--orange);padding:18px;overflow:auto;box-shadow:-10px 0 35px #0008}.drawer-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #444;padding-bottom:14px;margin-bottom:12px}.drawer-head strong{font-size:20px;color:var(--orange)}.drawer-close{background:transparent;border:0;color:#fff;font-size:26px}.drawer-link{display:flex;align-items:center;gap:12px;width:100%;padding:13px 11px;margin:5px 0;background:#242424;border:1px solid #353535;border-radius:10px;color:#eee;text-align:right}.drawer-link .ico{width:25px;text-align:center;color:var(--orange);font-size:18px}.drawer-link.active,.drawer-link:hover{border-color:var(--orange);background:#ff850018;color:var(--orange2)}.drawer-label{color:#888;font-size:11px;margin:18px 8px 7px}
+.modal{position:fixed;inset:0;z-index:2000;background:#000c;display:flex;align-items:center;justify-content:center;padding:12px}.modal-box{width:100%;max-width:480px;max-height:90vh;overflow-y:auto;background:#1c1c1c;border:1px solid var(--orange);border-radius:14px;padding:15px}.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #444;padding-bottom:8px}.modal-head h2{color:var(--orange2);font-size:19px}.close-btn{background:transparent;color:white;border:0;font-size:25px}.cart-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #383838}.cart-thumb{width:55px;height:55px;object-fit:contain;background:#292929;border-radius:7px;cursor:zoom-in}.cart-info{flex:1;min-width:0}.cart-info b{font-size:12px}.cart-row small{display:block;color:#aaa;margin-top:4px;font-size:10px}.qty{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.qty button{border:1px solid var(--orange);background:#292929;color:var(--orange2);border-radius:6px;padding:4px 7px;font-size:12px}.qty .remove{color:#ff7777;border-color:#a44}.total{display:flex;justify-content:space-between;padding:13px 0;color:var(--orange2);font-size:17px;font-weight:bold}.customer-form input,.track-form input,#accountModal input{display:block;width:100%;padding:12px;margin:8px 0;border:1px solid #555;border-radius:8px;background:#292929;color:white}#accountModal label{display:block;color:#ccc;font-size:12px;margin-top:10px}#accountMessage{color:var(--orange2);font-size:12px;line-height:1.8;min-height:20px}#myOrders{margin-top:12px}.account-order{padding:11px;margin:9px 0;background:#252525;border:1px solid #444;border-radius:9px;font-size:12px;line-height:1.8}.account-order strong{color:var(--orange2)}.account-actions{display:flex;gap:8px;flex-wrap:wrap}.account-actions button{flex:1;min-width:120px}#checkoutBtn,.primary-action{width:100%;padding:13px;margin-top:8px;border:0;border-radius:9px;background:var(--orange);color:#111;font-weight:bold}#checkoutBtn:disabled{opacity:.5}#checkoutMessage,.track-message{color:var(--orange2);font-size:12px;line-height:1.8;overflow-wrap:anywhere}.track-result{margin-top:14px;padding:13px;background:#252525;border:1px solid #444;border-radius:11px}.track-code{color:var(--orange);font-size:20px;font-weight:bold;direction:ltr;text-align:center}.track-status{color:var(--orange2);text-align:center;margin:7px 0 12px;font-weight:bold}.track-steps{list-style:none;margin:0;padding:0}.track-steps li{padding:9px 10px;border-right:3px solid #555;margin:6px 0;background:#1c1c1c;border-radius:7px;color:#888;font-size:12px}.track-steps li.done{border-color:var(--orange);color:#fff}.track-items{font-size:12px;color:#ccc;line-height:1.8;border-top:1px solid #444;margin-top:10px;padding-top:8px}.last-order{margin:14px 16px;padding:13px;background:#201b15;border:1px solid var(--orange);border-radius:10px;color:#eee;line-height:1.8}.last-order strong{color:var(--orange)}.last-order button{background:var(--orange);border:0;border-radius:8px;padding:8px 12px;font-weight:bold;margin-top:7px}
+#toast{display:none;position:fixed;bottom:85px;right:50%;transform:translateX(50%);z-index:3000;background:var(--orange);color:#111;padding:10px 16px;border-radius:9px;font-weight:bold;max-width:90%;text-align:center}#imageModal{z-index:4000}.image-viewer{width:min(96vw,700px);background:#171717;border:1px solid var(--orange);border-radius:12px;padding:10px;text-align:center}.image-viewer img{max-width:100%;max-height:72vh;object-fit:contain}.image-viewer p{color:var(--orange2);margin:8px}.image-viewer .close-btn{float:left}
+@media(max-width:360px){.products{gap:7px}.product-photo{height:105px}.product-body{padding:7px}.logo{font-size:21px}.icon-btn{width:36px;height:36px}}
 </style>
 </head>
 <body>
-<div class="container">
-<header>
-  <div>
-    <div class="logo">🐵 MONKEY</div>
-    <div class="subtitle">تطبيق إدارة MONKEY – لوحة المالك</div>
-    <div class="subtitle">بإشراف مهندس علي عبد المنعم أحمد إبراهيم</div>
-  </div>
-  <button id="logoutBtn" class="secondary hidden" type="button">تسجيل الخروج</button>
-</header>
-
-<div id="message" class="message hidden"></div>
-
-<section id="loginPanel" class="panel">
-  <h2>تسجيل دخول المدير</h2>
-  <label for="email">البريد الإلكتروني</label>
-  <input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
-  <label for="password">كلمة المرور</label>
-  <input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور">
-  <button id="loginBtn" class="primary" type="button">دخول لوحة الإدارة</button>
-</section>
-
-<div id="adminContent" class="hidden">
-<section class="panel">
-<h2 class="section-title">المنتجات والمخزون</h2>
-<p class="note">عدد المنتجات المتاحة في المتجر: <strong id="productCount">0</strong></p>
-<h3 id="formTitle">إضافة منتج جديد</h3>
-
-<form id="productForm">
-<input id="productId" type="hidden">
-<div class="grid">
-<div><label for="productName">اسم القطعة</label><input id="productName" required placeholder="مثال: صدام أمامي"></div>
-<div><label for="condition">حالة القطعة</label><select id="condition" required><option value="new">جديدة</option><option value="used">مستعملة نظيفة</option></select></div>
-<div>
-<label for="carMake">شركة السيارة</label>
-<input id="carMake" list="carMakes" placeholder="اختر أو اكتب الشركة">
-<datalist id="carMakes">
-<option value="تويوتا"><option value="هيونداي"><option value="كيا"><option value="نيسان"><option value="ميتسوبيشي"><option value="هوندا"><option value="مازدا"><option value="إيسوزو"><option value="سوزوكي"><option value="شيفروليه"><option value="مرسيدس"><option value="فولكس فاجن"><option value="شانجان"><option value="جيلي"><option value="شيري"><option value="هافال"><option value="جيتور"><option value="جاك"><option value="BYD"><option value="جريت وول"><option value="دايو"><option value="دايهاتسو"><option value="رينو"><option value="بيجو"><option value="فيات"><option value="سكودا">
-</datalist>
-</div>
-<div><label for="carModel">موديل السيارة</label><input id="carModel" placeholder="مثال: كورولا"></div>
-<div><label for="modelYears">سنوات الموديل</label><input id="modelYears" placeholder="مثال: 2010 - 2014"></div>
-<div><label for="costSar">سعر التكلفة بالريال السعودي</label><input id="costSar" type="number" min="0" step="0.01" placeholder="0"></div>
-<div><label for="exchangeRate">سعر الصرف المستخدم</label><input id="exchangeRate" type="number" min="0" step="0.01" placeholder="يؤخذ من الإعدادات"></div>
-<div><label for="profitPercent">نسبة الربح %</label><input id="profitPercent" type="number" min="0" step="0.01" placeholder="يؤخذ من الإعدادات"></div>
-<div><label for="priceSdg">السعر النهائي بالجنيه السوداني</label><input id="priceSdg" type="number" min="0" step="0.01" placeholder="0"></div>
-</div>
-
-<div class="checkbox-row"><input id="fixedPrice" type="checkbox"><label for="fixedPrice">تثبيت السعر يدوياً وعدم تغييره تلقائياً</label></div>
-<label for="description">وصف القطعة</label>
-<textarea id="description" placeholder="اكتب تفاصيل القطعة وحالتها..."></textarea>
-<label for="images">صور المنتج</label>
-<input id="images" type="file" accept="image/*" multiple>
-<div id="imagePreview" class="preview"></div>
-<p class="note">يمكنك إضافة أكثر من صورة للمنتج. اضغط × لحذف أي صورة قبل حفظ التعديلات.</p>
-<button id="saveProductBtn" class="primary" type="submit">حفظ المنتج</button>
-<button id="cancelEditBtn" class="secondary hidden" type="button">إلغاء التعديل</button>
-</form>
-</section>
-
-<section class="panel">
-<h2 class="section-title">التحكم بالأسعار والأرباح</h2>
-<label for="defaultExchangeRate">سعر صرف الريال السعودي مقابل الجنيه السوداني</label>
-<input id="defaultExchangeRate" type="number" min="0" step="0.01">
-<label for="defaultProfitPercent">نسبة الربح الافتراضية %</label>
-<input id="defaultProfitPercent" type="number" min="0" step="0.01">
-<button id="savePricingBtn" class="primary" type="button">حفظ إعدادات الأسعار</button>
-<p class="note">تستخدم هذه القيم كإعدادات افتراضية للمنتجات الجديدة. الأسعار المثبتة يدوياً لا تتغير.</p>
-</section>
-
-<section class="panel">
-<h2 class="section-title">إعدادات حساب بنكك</h2>
-<div class="message info">أدخل بيانات حساب بنكك الحقيقي بنفسك بعد التأكد منها. رقم الحساب التجريبي 1890245 ليس حساباً معتمداً لاستقبال الأموال.</div>
-<div class="checkbox-row"><input id="bankPaymentEnabled" type="checkbox"><label for="bankPaymentEnabled">تفعيل الدفع عبر بنكك في تطبيق العملاء</label></div>
-<label for="bankName">اسم البنك أو خدمة الدفع</label><input id="bankName" placeholder="مثال: بنك الخرطوم - بنكك">
-<label for="bankAccountNumber">رقم الحساب الحقيقي</label><input id="bankAccountNumber" placeholder="أدخل رقم الحساب الصحيح">
-<label for="bankAccountHolder">اسم صاحب الحساب</label><input id="bankAccountHolder" placeholder="اسم صاحب الحساب">
-<label for="bankPaymentInstructions">تعليمات التحويل للعميل</label><textarea id="bankPaymentInstructions" placeholder="اكتب تعليمات التحويل وإرسال الإيصال..."></textarea>
-<button id="saveBankBtn" class="primary" type="button">حفظ إعدادات بنكك</button>
-<p class="note">لن تظهر بيانات الدفع للعملاء إلا عند تفعيل الدفع وإدخال رقم حساب واسم صاحب حساب.</p>
-</section>
-
-<section class="panel">
-<h2 class="section-title">المنتجات الحالية</h2>
-<input id="productSearch" type="search" placeholder="ابحث عن منتج...">
-<div id="productsList"></div>
-</section>
-</div>
-</div>
-
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const SUPABASE_URL = 'https://imuasdnaomubnlxcjvci.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_nvxMo7OEi917ycwbfBcf9w_I3NBsNDa';
-const db = createClient(SUPABASE_URL,SUPABASE_KEY);
-const $ = id => document.getElementById(id);
-
-let products=[];
-let currentImages=[];
-let removedImages=[];
-let selectedFiles=[];
-let previewUrls=[];
-
-function showMessage(message,type='info'){
-const box=$('message');box.textContent=message;box.className='message '+type;box.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
-}
-function clearMessage(){$('message').classList.add('hidden')}
-function numberValue(id){const value=Number($(id).value);return Number.isFinite(value)?value:0}
-
-async function isAdmin(){
-const {data,error}=await db.rpc('is_store_admin');
-if(error)throw error;
-return data===true;
-}
-async function checkSession(){
-const {data,error}=await db.auth.getSession();
-if(error)throw error;
-if(!data.session){showLogin();return}
-const allowed=await isAdmin();
-if(!allowed){await db.auth.signOut();showLogin();showMessage('هذا الحساب ليس لديه صلاحية إدارة المتجر.','error');return}
-showAdmin();
-}
-function showLogin(){$('loginPanel').classList.remove('hidden');$('adminContent').classList.add('hidden');$('logoutBtn').classList.add('hidden')}
-function showAdmin(){$('loginPanel').classList.add('hidden');$('adminContent').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');loadSettings();loadProducts()}
-
-$('loginBtn').addEventListener('click',async()=>{
-clearMessage();
-const email=$('email').value.trim(),password=$('password').value;
-if(!email||!password){showMessage('أدخل البريد الإلكتروني وكلمة المرور.','error');return}
-$('loginBtn').disabled=true;
-try{
-const {error}=await db.auth.signInWithPassword({email,password});
-if(error)throw error;
-const allowed=await isAdmin();
-if(!allowed){await db.auth.signOut();throw new Error('هذا الحساب غير مسجل كمدير للمتجر.')}
-showAdmin();showMessage('تم تسجيل الدخول بنجاح.','info');
-}catch(error){showMessage(error.message||'تعذر تسجيل الدخول.','error')}
-finally{$('loginBtn').disabled=false}
-});
-$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin();showMessage('تم تسجيل الخروج.','info')});
-
-async function loadSettings(){
-const {data,error}=await db.from('app_settings').select('*').eq('id',1).single();
-if(error){showMessage('تعذر تحميل الإعدادات: '+error.message,'error');return}
-$('defaultExchangeRate').value=data.exchange_rate??'';
-$('defaultProfitPercent').value=data.profit_percent??'';
-$('bankName').value=data.bank_name??'';
-$('bankAccountNumber').value=data.bank_account_number??'';
-$('bankAccountHolder').value=data.bank_account_holder??'';
-$('bankPaymentInstructions').value=data.bank_payment_instructions??'';
-$('bankPaymentEnabled').checked=data.bank_payment_enabled===true;
-}
-
-$('savePricingBtn').addEventListener('click',async()=>{
-const exchange_rate=numberValue('defaultExchangeRate');
-const profit_percent=numberValue('defaultProfitPercent');
-if(exchange_rate<=0){showMessage('أدخل سعر صرف صحيحاً أكبر من صفر.','error');return}
-if(profit_percent<0){showMessage('نسبة الربح غير صحيحة.','error');return}
-const {error}=await db.from('app_settings').update({exchange_rate,profit_percent}).eq('id',1);
-if(error){showMessage('تعذر حفظ الأسعار: '+error.message,'error');return}
-showMessage('تم حفظ إعدادات الأسعار بنجاح.','info');
-});
-
-$('saveBankBtn').addEventListener('click',async()=>{
-const bank_name=$('bankName').value.trim();
-const bank_account_number=$('bankAccountNumber').value.trim();
-const bank_account_holder=$('bankAccountHolder').value.trim();
-const bank_payment_instructions=$('bankPaymentInstructions').value.trim();
-const bank_payment_enabled=$('bankPaymentEnabled').checked;
-if(bank_payment_enabled&&(!bank_name||!bank_account_number||!bank_account_holder)){showMessage('أدخل اسم البنك ورقم الحساب واسم صاحب الحساب قبل تفعيل الدفع.','error');return}
-if(bank_account_number==='1890245'){showMessage('هذا الرقم تجريبي ولا يمكن اعتماده كحساب حقيقي لاستقبال الأموال.','error');return}
-const {error}=await db.from('app_settings').update({bank_name,bank_account_number,bank_account_holder,bank_payment_instructions,bank_payment_enabled}).eq('id',1);
-if(error){showMessage('تعذر حفظ بيانات بنكك: '+error.message,'error');return}
-showMessage('تم حفظ إعدادات بنكك.','info');
-});
-
-function clearPreviewUrls(){previewUrls.forEach(url=>URL.revokeObjectURL(url));previewUrls=[]}
-
-function addPreviewItem(url,alt,onRemove){
-const wrapper=document.createElement('div');wrapper.className='preview-item';
-const img=document.createElement('img');img.src=url;img.alt=alt;
-const remove=document.createElement('button');
-remove.type='button';remove.className='preview-remove';remove.textContent='×';remove.title='حذف الصورة';remove.setAttribute('aria-label','حذف الصورة');
-remove.addEventListener('click',onRemove);
-wrapper.append(img,remove);$('imagePreview').appendChild(wrapper);
-}
-
-function renderImagePreview(){
-clearPreviewUrls();
-const box=$('imagePreview');box.innerHTML='';
-currentImages.forEach((url,index)=>{
-addPreviewItem(url,'صورة المنتج الحالية',()=>{
-removedImages.push(url);currentImages.splice(index,1);renderImagePreview();
-});
-});
-selectedFiles.forEach((file,index)=>{
-const url=URL.createObjectURL(file);previewUrls.push(url);
-addPreviewItem(url,'معاينة الصورة الجديدة',()=>{
-selectedFiles.splice(index,1);renderImagePreview();
-});
-});
-}
-
-$('images').addEventListener('change',()=>{
-selectedFiles.push(...Array.from($('images').files||[]));
-$('images').value='';
-renderImagePreview();
-});
-
-async function uploadImages(files){
-const uploaded=[];
-for(const file of files){
-if(!file.type.startsWith('image/'))throw new Error('يوجد ملف ليس صورة.');
-const extension=file.name.split('.').pop().toLowerCase();
-const fileName=`${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
-const {error}=await db.storage.from('product-images').upload(fileName,file,{upsert:false,contentType:file.type});
-if(error)throw error;
-const {data}=db.storage.from('product-images').getPublicUrl(fileName);
-uploaded.push(data.publicUrl);
-}
-return uploaded;
-}
-
-function resetForm(){
-$('productForm').reset();$('productId').value='';
-$('formTitle').textContent='إضافة منتج جديد';
-$('saveProductBtn').textContent='حفظ المنتج';
-$('cancelEditBtn').classList.add('hidden');
-currentImages=[];removedImages=[];selectedFiles=[];
-$('images').value='';renderImagePreview();
-}
-$('cancelEditBtn').addEventListener('click',resetForm);
-
-$('productForm').addEventListener('submit',async event=>{
-event.preventDefault();clearMessage();
-const name=$('productName').value.trim();
-if(!name){showMessage('أدخل اسم القطعة.','error');return}
-const cost_sar=numberValue('costSar');
-const exchange_rate=numberValue('exchangeRate')||numberValue('defaultExchangeRate');
-const profit_percent=numberValue('profitPercent')||numberValue('defaultProfitPercent');
-const fixed_price=$('fixedPrice').checked;
-let price_sdg=numberValue('priceSdg');
-if(!fixed_price){
-if(cost_sar<=0||exchange_rate<=0){showMessage('أدخل سعر التكلفة وسعر الصرف لحساب السعر تلقائياً، أو فعّل تثبيت السعر.','error');return}
-price_sdg=cost_sar*exchange_rate*(1+profit_percent/100);
-}
-if(price_sdg<=0){showMessage('أدخل سعراً صحيحاً للمنتج.','error');return}
-$('saveProductBtn').disabled=true;
-try{
-const newImages=await uploadImages(selectedFiles);
-const image_urls=[...currentImages,...newImages];
-const productData={
-name,description:$('description').value.trim(),condition:$('condition').value,
-cost_sar,exchange_rate,profit_percent,price_sdg,fixed_price,image_urls,
-available:true,car_make:$('carMake').value.trim(),car_model:$('carModel').value.trim(),model_years:$('modelYears').value.trim()
-};
-const id=$('productId').value;
-let result;
-if(id){result=await db.from('products').update(productData).eq('id',id)}
-else{result=await db.from('products').insert(productData)}
-if(result.error)throw result.error;
-showMessage(id?'تم تحديث المنتج بنجاح.':'تمت إضافة المنتج بنجاح.','info');
-resetForm();await loadProducts();
-}catch(error){showMessage('تعذر حفظ المنتج: '+(error.message||'خطأ غير معروف'),'error')}
-finally{$('saveProductBtn').disabled=false}
-});
-
-async function loadProducts(){
-const {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});
-if(error){showMessage('تعذر تحميل المنتجات: '+error.message,'error');return}
-products=data||[];
-$('productCount').textContent=products.filter(p=>p.available).length;
-renderProducts();
-}
-
-function renderProducts(){
-const search=$('productSearch').value.trim().toLowerCase();
-const filtered=products.filter(p=>[p.name,p.description,p.car_make,p.car_model,p.model_years].join(' ').toLowerCase().includes(search));
-const box=$('productsList');box.innerHTML='';
-if(!filtered.length){box.textContent='لا توجد منتجات مطابقة.';return}
-filtered.forEach(product=>{
-const item=document.createElement('div');item.className='product';
-const image=document.createElement('img');image.src=product.image_urls?.[0]||'';image.alt=product.name||'صورة المنتج';
-const info=document.createElement('div');info.className='product-info';
-const name=document.createElement('strong');name.textContent=product.name||'';
-const details=document.createElement('small');
-details.textContent=`السعر: ${Number(product.price_sdg||0).toLocaleString('en-US')} ج.س | ${product.condition==='new'?'جديد':'مستعمل'} | ${product.available?'متاح':'غير متاح'}`;
-info.append(name,details);
-const actions=document.createElement('div');actions.className='actions';
-const edit=document.createElement('button');edit.className='secondary';edit.textContent='تعديل';edit.type='button';edit.addEventListener('click',()=>editProduct(product));
-const toggle=document.createElement('button');toggle.className=product.available?'danger':'success';toggle.textContent=product.available?'إخفاء المنتج':'إظهار المنتج';toggle.type='button';toggle.addEventListener('click',()=>toggleProduct(product));
-actions.append(edit,toggle);item.append(image,info,actions);box.appendChild(item);
-});
-}
-
-function editProduct(product){
-$('productId').value=product.id;
-$('productName').value=product.name||'';
-$('condition').value=product.condition||'new';
-$('carMake').value=product.car_make||'';
-$('carModel').value=product.car_model||'';
-$('modelYears').value=product.model_years||'';
-$('costSar').value=product.cost_sar??'';
-$('exchangeRate').value=product.exchange_rate??'';
-$('profitPercent').value=product.profit_percent??'';
-$('priceSdg').value=product.price_sdg??'';
-$('fixedPrice').checked=product.fixed_price===true;
-$('description').value=product.description||'';
-currentImages=[...(product.image_urls||[])];
-removedImages=[];selectedFiles=[];
-$('images').value='';
-$('formTitle').textContent='تعديل المنتج';
-$('saveProductBtn').textContent='حفظ التعديلات';
-$('cancelEditBtn').classList.remove('hidden');
-renderImagePreview();
-$('productForm').scrollIntoView({behavior:'smooth'});
-}
-
-async function toggleProduct(product){
-const action=product.available?'إخفاء':'إظهار';
-if(!confirm(`هل تريد ${action} هذا المنتج؟`))return;
-const {error}=await db.from('products').update({available:!product.available}).eq('id',product.id);
-if(error){showMessage('تعذر تحديث حالة المنتج: '+error.message,'error');return}
-showMessage(`تم ${action} المنتج بنجاح.`,'info');await loadProducts();
-}
-$('productSearch').addEventListener('input',renderProducts);
-db.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin()});
-checkSession().catch(error=>{showLogin();showMessage('تعذر فتح لوحة الإدارة: '+error.message,'error')});
-</script>
+<header><div class="brand-row"><div><div class="logo">🐵 MONKEY</div><div class="tagline">متجر متنوع لقطع الغيار والإلكترونيات</div></div></div><div class="header-actions"><button class="icon-btn" id="accountOpen" type="button" aria-label="حساب العميل">👤</button><button class="icon-btn" id="menuOpen" type="button" aria-label="القائمة">☰</button><button class="icon-btn cart-open" id="cartOpen" type="button" aria-label="سلة المشتريات">🛒<span id="cartCount" class="hidden">0</span></button></div></header>
+<section class="hero" id="home"><h1>مرحباً بك في MONKEY</h1><p>قطع غيار السيارات والإلكترونيات ومستلزمات السيارات<br>اختيارات متنوعة وطلب سهل من مكان واحد</p><input class="search" id="search" type="search" placeholder="ابحث عن منتج أو قطعة أو سيارة..."></section>
+<section class="section" id="productsSection"><h2 id="productsTitle">🛍️ منتجاتنا</h2><div class="filters"><button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="new">جديد</button><button class="filter" data-filter="used">مستعمل</button></div><div class="car-filters"><select id="carMakeFilter"><option value="all">كل الشركات</option></select><select id="carModelFilter"><option value="all">كل الموديلات</option></select></div><div class="products" id="productGrid"><div class="empty">جارٍ تحميل المنتجات...</div></div></section>
+<div class="shipping-note">🚚 أضف المنتجات إلى السلة وأرسل طلبك. يمكنك متابعة حالة طلبك من خيار «تتبع الطلب».</div>
+<div class="last-order hidden" id="lastOrderNotice">تم تسجيل طلبك بنجاح. رقم التتبع: <strong id="lastOrderCode"></strong><br><button type="button" id="trackLastOrder">متابعة الطلب</button></div>
+<details class="about" id="about"><summary>🐵 حول متجر MONKEY</summary><p>متجر MONKEY متخصص في توفير قطع غيار السيارات الجديدة والمستعملة والإلكترونيات ومستلزمات السيارات.</p><p><strong>إشراف:</strong><br>مهندس علي عبد المنعم أحمد إبراهيم</p><p>📧 البريد الإلكتروني:<br><a href="mailto:ali.abdo0912189@gmail.com">ali.abdo0912189@gmail.com</a></p><p>🇸🇩 واتساب السودان:<br><a href="https://wa.me/249912189332" target="_blank" rel="noopener">00249912189332</a></p><p>🇸🇦 واتساب السعودية:<br><a href="https://wa.me/966551093268" target="_blank" rel="noopener">00966551093268</a></p><p>📞 هاتف السعودية:<br><a href="tel:+966533040960">00966533040960</a></p></details>
+<footer><h3>🐵 MONKEY</h3><p>قطع غيار السيارات والإلكترونيات ومستلزماتها</p><p>جميع الحقوق محفوظة © MONKEY</p></footer>
+<nav class="bottom-nav" aria-label="التنقل الرئيسي"><button type="button" id="navHome"><span>⌂</span>الرئيسية</button><button type="button" id="navAbout"><span>ⓘ</span>حول المتجر</button><button type="button" id="navCart"><span>🛒</span>السلة</button><button type="button" id="navMenu"><span>☰</span>القائمة</button></nav>
+<div class="drawer-backdrop hidden" id="drawerBackdrop"></div><aside class="drawer hidden" id="sideDrawer"><div class="drawer-head"><strong>MONKEY</strong><button class="drawer-close" id="drawerClose" type="button">×</button></div><div class="drawer-label">أقسام المتجر</div><button class="drawer-link active" data-category="all"><span class="ico">▦</span>كل المنتجات</button><button class="drawer-link" data-category="electronics"><span class="ico">▣</span>الإلكترونيات</button><button class="drawer-link" data-category="car_accessories"><span class="ico">🚘</span>مستلزمات السيارات</button><button class="drawer-link" data-category="car_parts"><span class="ico">⚙</span>قطع غيار السيارات</button><div class="drawer-label">خدمات المتجر</div><button class="drawer-link" id="drawerAccount"><span class="ico">👤</span>حساب العميل</button><button class="drawer-link" id="drawerTrack"><span class="ico">♧</span>تتبع الطلب</button><button class="drawer-link" id="drawerAbout"><span class="ico">ⓘ</span>حول المتجر</button><a class="drawer-link" href="https://wa.me/249912189332" target="_blank" rel="noopener" style="text-decoration:none"><span class="ico">✆</span>تواصل معنا عبر واتساب</a></aside>
+<div class="modal hidden" id="cartModal"><div class="modal-box"><div class="modal-head"><h2>🛒 سلة المشتريات</h2><button class="close-btn" id="cartClose" type="button">×</button></div><div id="cartItems"></div><div class="total"><span>الإجمالي</span><span id="cartTotal">0 ج.س</span></div><h3 style="color:var(--orange2)">بيانات العميل</h3><div class="customer-form"><input id="customerName" type="text" placeholder="الاسم الكامل" autocomplete="name"><input id="customerPhone" type="tel" placeholder="رقم الجوال" autocomplete="tel"><input id="customerAddress" type="text" placeholder="العنوان أو المدينة" autocomplete="street-address"></div><button id="checkoutBtn" type="button">إرسال طلب التسعير</button><p id="checkoutMessage"></p></div></div>
+<div class="modal hidden" id="accountModal"><div class="modal-box"><div class="modal-head"><h2>👤 حساب العميل</h2><button class="close-btn" id="accountClose" type="button">×</button></div>
+<div id="accountLoggedOut"><p style="color:#bbb;font-size:12px;line-height:1.8">سجّل الدخول أو أنشئ حساباً باستخدام بريدك الإلكتروني. لا تحتاج إلى رقم هاتف لتسجيل الدخول.</p>
+<label for="accountEmail">البريد الإلكتروني</label><input id="accountEmail" type="email" placeholder="name@example.com" autocomplete="email">
+<label for="accountPassword">كلمة المرور</label><input id="accountPassword" type="password" placeholder="6 أحرف على الأقل" autocomplete="current-password">
+<label for="accountName">الاسم الكامل (لإنشاء حساب)</label><input id="accountName" type="text" placeholder="الاسم الكامل" autocomplete="name">
+<label for="accountPhone">رقم الهاتف (اختياري)</label><input id="accountPhone" type="tel" placeholder="رقم الهاتف" autocomplete="tel">
+<label for="accountAddress">العنوان (اختياري)</label><input id="accountAddress" type="text" placeholder="المدينة أو العنوان" autocomplete="street-address">
+<div class="account-actions"><button class="primary-action" id="loginAccount" type="button">تسجيل الدخول</button><button class="primary-action" id="registerAccount" type="button">إنشاء حساب</button></div>
+<button class="drawer-link" id="resetAccountPassword" type="button" style="width:100%;justify-content:center">نسيت كلمة المرور؟</button></div>
+<div id="accountLoggedIn" class="hidden"><p style="color:#bbb;font-size:12px">تم تسجيل الدخول باستخدام: <b id="accountSignedEmail" dir="ltr"></b></p>
+<label for="profileName">الاسم الكامل</label><input id="profileName" type="text" placeholder="الاسم الكامل" autocomplete="name">
+<label for="profilePhone">رقم الهاتف</label><input id="profilePhone" type="tel" placeholder="رقم الهاتف" autocomplete="tel">
+<label for="profileAddress">العنوان</label><input id="profileAddress" type="text" placeholder="المدينة أو العنوان" autocomplete="street-address">
+<div class="account-actions"><button class="primary-action" id="saveProfile" type="button">حفظ بياناتي</button><button class="drawer-link" id="logoutAccount" type="button">تسجيل الخروج</button></div>
+<h3 style="color:var(--orange2);margin-bottom:5px">طلباتي السابقة</h3><div id="myOrders"><p style="color:#aaa;font-size:12px">جارٍ تحميل الطلبات...</p></div></div>
+<div id="recoverySection" class="hidden"><p style="color:#bbb;font-size:12px">أدخل كلمة مرور جديدة لحسابك.</p><label for="newAccountPassword">كلمة المرور الجديدة</label><input id="newAccountPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل"><button class="primary-action" id="saveNewPassword" type="button">حفظ كلمة المرور الجديدة</button></div>
+<p id="accountMessage" aria-live="polite"></p></div></div>
+<div class="modal hidden" id="trackingModal"><div class="modal-box"><div class="modal-head"><h2>تتبع طلبك</h2><button class="close-btn" id="trackingClose" type="button">×</button></div><p style="color:#bbb;font-size:12px;line-height:1.8">أدخل رقم التتبع ورقم الهاتف اللذين استخدمتهما عند إرسال الطلب.</p><div class="track-form"><input id="trackCode" type="text" placeholder="رقم الطلب مثال MK-1A2B3C4D" dir="ltr"><input id="trackPhone" type="tel" placeholder="رقم الهاتف"></div><button class="primary-action" id="trackSubmit" type="button">عرض حالة الطلب</button><p class="track-message" id="trackMessage"></p><div id="trackResult"></div></div></div>
+<div class="modal hidden" id="imageModal"><div class="image-viewer"><button class="close-btn" id="imageModalClose" type="button" aria-label="إغلاق">×</button><img id="largeProductImage" src="" alt="صورة المنتج"><p id="imageModalCaption"></p></div></div><div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./app.js?v=20261223-checkout1"></script>
 </body>
 </html>
