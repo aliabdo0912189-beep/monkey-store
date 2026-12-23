@@ -1,57 +1,99 @@
-// MONKEY Customer Storefront - categories and order tracking
-const SUPABASE_URL = "https://imuasdnaomubnlxcjvci.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nvxMo7OEi917ycwbfBcf9w_I3NBsNDa";
-const WHATSAPP_SUDAN = "249912189332";
-const money = n => new Intl.NumberFormat("ar-SD").format(Number(n) || 0) + " ج.س";
-const $ = id => document.getElementById(id);
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let products = [], cart = new Map(), filter = "all", selectedMake = "all", selectedModel = "all", selectedCategory = "all", checkoutRunning = false, currentUser = null;
-const ORDER_STEPS = ["new","confirmed","preparing","ready","out_for_delivery","delivered"];
-const ORDER_LABELS = {new:"تم استلام الطلب",confirmed:"تم تأكيد الطلب",preparing:"جاري تجهيز الطلب",ready:"الطلب جاهز",out_for_delivery:"خرج الطلب للتوصيل",delivered:"تم التسليم",cancelled:"تم إلغاء الطلب"};
-function safe(v="") { return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function toast(message) { const el=$("toast"); el.textContent=message; el.style.display="block"; clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.style.display="none",3200); }
-function imageList(p) { return Array.isArray(p.image_urls) ? p.image_urls.filter(Boolean) : []; }
-function imageOf(p) { return imageList(p)[0] || "./monkey-icon.png"; }
-function makeFilters() { const makes=[...new Set(products.map(p=>p.car_make).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar")); const make=$("carMakeFilter"); if(!make)return; const old=selectedMake; make.innerHTML='<option value="all">كل الشركات</option>'+makes.map(m=>`<option value="${safe(m)}">${safe(m)}</option>`).join(""); make.value=makes.includes(old)?old:"all";selectedMake=make.value;makeModels(); }
-function makeModels() { const el=$("carModelFilter");if(!el)return;const models=[...new Set(products.filter(p=>selectedMake==="all"||p.car_make===selectedMake).map(p=>p.car_model).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));el.innerHTML='<option value="all">كل الموديلات</option>'+models.map(m=>`<option value="${safe(m)}">${safe(m)}</option>`).join("");if(!models.includes(selectedModel))selectedModel="all";el.value=selectedModel; }
-function shownProducts() { const q=$("search").value.trim().toLocaleLowerCase("ar");return products.filter(p=>(selectedCategory==="all"||p.category===selectedCategory)&&(filter==="all"||p.condition===filter)&&(selectedMake==="all"||p.car_make===selectedMake)&&(selectedModel==="all"||p.car_model===selectedModel)&&(`${p.name||""} ${p.description||""} ${p.car_make||""} ${p.car_model||""} ${p.model_years||""}`).toLocaleLowerCase("ar").includes(q)); }
-function render() { const list=shownProducts();$("productGrid").innerHTML=list.length?list.map(p=>{const imgs=imageList(p);return `<article class="product"><button class="product-photo" type="button" data-image="${safe(imageOf(p))}" data-name="${safe(p.name)}" aria-label="تكبير صورة ${safe(p.name)}"><img src="${safe(imageOf(p))}" alt="${safe(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='./monkey-icon.png'"></button><div class="product-body"><h3>${safe(p.name)}</h3><p>${safe(p.description||"")}</p><div class="product-meta">${safe(p.car_make||"")} ${safe(p.car_model||"")} ${safe(p.model_years||"")}</div><span class="condition">${p.condition==="used"?"مستعمل نظيف":"جديد"}</span><div class="product-bottom"><span class="price">${money(p.price_sdg)}</span><button class="order-btn" data-add="${safe(p.id)}">أضف للسلة</button></div>${imgs.length>1?`<small class="image-count">${imgs.length} صور - اضغط الصورة للتكبير</small>`:""}</div></article>`;}).join(""):'<div class="empty">لا توجد منتجات في هذا القسم حالياً</div>';document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addToCart(b.dataset.add));document.querySelectorAll("[data-image]").forEach(b=>b.onclick=()=>openImage(b.dataset.image,b.dataset.name));updateCartBadge(); }
-async function loadProducts() { $("productGrid").innerHTML='<div class="empty">جارٍ تحميل المنتجات...</div>';try{const {data,error}=await db.from("products").select("id,name,description,condition,price_sdg,image_urls,available,car_make,car_model,model_years,category,created_at").eq("available",true).order("created_at",{ascending:false});if(error)throw error;products=data||[];makeFilters();render();}catch(e){console.error(e);$("productGrid").innerHTML='<div class="empty">تعذر تحميل المنتجات. تحقق من الاتصال والصلاحيات.</div>';}}
-function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;cart.set(id,(cart.get(id)||0)+1);updateCartBadge();toast("أضيفت القطعة إلى السلة");}
-function updateCartBadge(){const n=[...cart.values()].reduce((a,b)=>a+b,0);$("cartCount").textContent=n;$("cartCount").classList.toggle("hidden",n===0);}
-function getCartRows(){return [...cart.entries()].map(([id,quantity])=>({product:products.find(p=>p.id===id),quantity})).filter(x=>x.product);}
-function calculateTotal(rows){return rows.reduce((s,x)=>s+Number(x.product.price_sdg||0)*x.quantity,0);}
-function renderCart(){const rows=getCartRows();$("cartItems").innerHTML=rows.length?rows.map(({product,quantity})=>`<div class="cart-row"><img class="cart-thumb" src="${safe(imageOf(product))}" alt="${safe(product.name)}" data-cart-image="${safe(imageOf(product))}" data-cart-name="${safe(product.name)}" onerror="this.onerror=null;this.src='./monkey-icon.png'"><div class="cart-info"><b>${safe(product.name)}</b><small>${money(product.price_sdg)} للقطعة</small></div><div class="qty"><button data-minus="${safe(product.id)}" aria-label="تقليل">−</button><span>${quantity}</span><button data-plus="${safe(product.id)}" aria-label="زيادة">+</button><button data-remove="${safe(product.id)}" class="remove">حذف</button></div></div>`).join(""):'<p class="empty">السلة فارغة حالياً.</p>';$("cartTotal").textContent=money(calculateTotal(rows));document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.minus,-1));document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.plus,1));document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.delete(b.dataset.remove);renderCart();updateCartBadge();});document.querySelectorAll("[data-cart-image]").forEach(b=>b.onclick=()=>openImage(b.dataset.cartImage,b.dataset.cartName));$("checkoutBtn").disabled=!rows.length||checkoutRunning;}
-function changeQty(id,d){const n=(cart.get(id)||0)+d;if(n<=0)cart.delete(id);else cart.set(id,n);renderCart();updateCartBadge();}
-function openCart(){$("cartModal").classList.remove("hidden");renderCart();}function closeCart(){$("cartModal").classList.add("hidden");}
-function showCheckoutMessage(m){$("checkoutMessage").textContent=m;}
-function makeOrderId(){return crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});}
-async function checkout(){if(checkoutRunning)return;const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),address=$("customerAddress").value.trim(),rows=getCartRows();if(!name||!phone){showCheckoutMessage("أدخل الاسم ورقم الجوال أولاً.");return;}if(!rows.length){showCheckoutMessage("السلة فارغة.");return;}for(const x of rows){const n=Number(x.product.price_sdg);if(!Number.isFinite(n)||n<=0){showCheckoutMessage("يوجد سعر غير صالح. تواصل مع الإدارة.");return;}}
- const total=calculateTotal(rows),orderId=makeOrderId(),trackingCode="MK-"+orderId.replace(/-/g,"").slice(0,10).toUpperCase(),w=window.open("about:blank","_blank");checkoutRunning=true;$("checkoutBtn").disabled=true;showCheckoutMessage("جارٍ حفظ الطلب...");
- try{const {error:oe}=await db.from("orders").insert({id:orderId,tracking_code:trackingCode,customer_name:name,customer_phone:phone,customer_address:address||null,customer_id:currentUser?.id||null,notes:"طلب من متجر MONKEY",total_sdg:total,status:"new"});if(oe)throw new Error("تعذر حفظ الطلب: "+oe.message);const items=rows.map(x=>({order_id:orderId,product_id:x.product.id,product_name:x.product.name,quantity:x.quantity,unit_price_sdg:Number(x.product.price_sdg)}));const {error:ie}=await db.from("order_items").insert(items);if(ie){if(w)w.close();showCheckoutMessage("تم إنشاء الطلب لكن تعذر حفظ تفاصيل القطع. لا تعاود الطلب الآن. رقم التتبع: "+trackingCode);console.error(ie);return;}
- const lines=rows.map(x=>`• ${x.product.name} × ${x.quantity} = ${money(Number(x.product.price_sdg)*x.quantity)}`).join("\n"),message=`السلام عليكم، أريد تأكيد طلبي من متجر MONKEY\nرقم التتبع: ${trackingCode}\nالاسم: ${name}\nالجوال: ${phone}\nالعنوان: ${address||"لم يحدد"}\n\n${lines}\n\nالإجمالي: ${money(total)}\nالرجاء تأكيد التوفر والشحن.`,url=`https://wa.me/${WHATSAPP_SUDAN}?text=${encodeURIComponent(message)}`;if(w)w.location.href=url;else showCheckoutMessage("تم حفظ الطلب. رقم التتبع: "+trackingCode);$("lastOrderCode").textContent=trackingCode;$("lastOrderNotice").classList.remove("hidden");$("trackCode").value=trackingCode;$("trackPhone").value=phone;cart.clear();updateCartBadge();if(!currentUser){$("customerName").value=$("customerPhone").value=$("customerAddress").value="";}closeCart();toast("تم حفظ الطلب. رقم التتبع: "+trackingCode);if(currentUser)loadMyOrders();}
- catch(e){if(w)w.close();console.error(e);showCheckoutMessage(e.message||"حدث خطأ أثناء حفظ الطلب.");}finally{checkoutRunning=false;$("checkoutBtn").disabled=getCartRows().length===0;}}
-function openTracking(code="",phone=""){$("trackCode").value=code||$("trackCode").value;$("trackPhone").value=phone||$("trackPhone").value;$("trackMessage").textContent="";$("trackResult").replaceChildren();$("trackingModal").classList.remove("hidden");}
-function closeTracking(){$("trackingModal").classList.add("hidden");}
-function renderTrackingResult(order){const status=order.status||"new",cancelled=status==="cancelled",current=ORDER_STEPS.indexOf(status);const steps=cancelled?[]:ORDER_STEPS.map((s,i)=>`<li class="${i<=Math.max(current,0)?"done":""}">${i<=Math.max(current,0)?"✓":"○"} ${ORDER_LABELS[s]}</li>`).join("");const items=Array.isArray(order.items)?order.items.map(x=>`<div>${safe(x.product_name)} × ${Number(x.quantity)||0} — ${money((Number(x.unit_price_sdg)||0)*(Number(x.quantity)||0))}</div>`).join(""):"";$("trackResult").innerHTML=`<div class="track-result"><div class="track-code">${safe(order.tracking_code)}</div><div class="track-status">${safe(ORDER_LABELS[status]||status)}</div>${cancelled?'<p style="color:#ff7777;text-align:center">تم إلغاء هذا الطلب. يرجى التواصل مع المتجر.</p>':`<ul class="track-steps">${steps}</ul>`}<div class="track-items"><b>تفاصيل الطلب</b>${items||"<div>لا توجد تفاصيل متاحة.</div>"}<div style="margin-top:8px;color:var(--orange2)">الإجمالي: ${money(order.total_sdg)}</div></div></div>`;}
-async function trackOrder(){const code=$("trackCode").value.trim().toUpperCase(),phone=$("trackPhone").value.trim();if(!code||!phone){$("trackMessage").textContent="أدخل رقم التتبع ورقم الهاتف.";return;}$("trackSubmit").disabled=true;$("trackMessage").textContent="جارٍ البحث عن الطلب...";$("trackResult").replaceChildren();try{const {data,error}=await db.rpc("track_order",{p_tracking_code:code,p_phone:phone});if(error)throw error;if(!data){$("trackMessage").textContent="لم نعثر على طلب مطابق. تحقق من رقم التتبع ورقم الهاتف.";return;}$("trackMessage").textContent="تم العثور على طلبك.";renderTrackingResult(data);}catch(e){console.error(e);$("trackMessage").textContent="تعذر جلب حالة الطلب. تأكد من تنفيذ كود إعداد قاعدة البيانات في Supabase. "+(e.message||"");}finally{$("trackSubmit").disabled=false;}}
-function accountMessage(message){$("accountMessage").textContent=message||"";}
-function renderAccountState(){const signed=!!currentUser;$("accountLoggedOut").classList.toggle("hidden",signed);$("accountLoggedIn").classList.toggle("hidden",!signed);$("recoverySection").classList.add("hidden");if(signed){$("accountSignedEmail").textContent=currentUser.email||"";}}
-async function openAccount(){accountMessage("");$("accountModal").classList.remove("hidden");renderAccountState();if(currentUser){await loadCustomerProfile();await loadMyOrders();}}
-function closeAccount(){$("accountModal").classList.add("hidden");}
-async function registerAccount(){const email=$("accountEmail").value.trim().toLowerCase(),password=$("accountPassword").value,name=$("accountName").value.trim(),phone=$("accountPhone").value.trim(),address=$("accountAddress").value.trim();if(!email||!password||!name){accountMessage("أدخل البريد الإلكتروني وكلمة المرور والاسم الكامل.");return;}if(password.length<6){accountMessage("كلمة المرور يجب ألا تقل عن 6 أحرف.");return;}$("registerAccount").disabled=true;accountMessage("جارٍ إنشاء الحساب...");try{const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone,address}}});if(error)throw error;if(data.session){currentUser=data.user;renderAccountState();await loadCustomerProfile();accountMessage("تم إنشاء الحساب وتسجيل الدخول بنجاح.");}else{accountMessage("تم إنشاء الحساب. افتح رسالة التأكيد التي أرسلناها إلى بريدك الإلكتروني، ثم ارجع إلى المتجر وسجّل الدخول.");}}catch(e){accountMessage("تعذر إنشاء الحساب: "+(e.message||"حدث خطأ"));}finally{$("registerAccount").disabled=false;}}
-async function loginAccount(){const email=$("accountEmail").value.trim().toLowerCase(),password=$("accountPassword").value;if(!email||!password){accountMessage("أدخل البريد الإلكتروني وكلمة المرور.");return;}$("loginAccount").disabled=true;accountMessage("جارٍ تسجيل الدخول...");try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;renderAccountState();await loadCustomerProfile();await loadMyOrders();accountMessage("تم تسجيل الدخول بنجاح.");}catch(e){accountMessage("تعذر تسجيل الدخول: "+(e.message||"تحقق من البريد وكلمة المرور"));}finally{$("loginAccount").disabled=false;}}
-async function resetAccountPassword(){const email=$("accountEmail").value.trim().toLowerCase();if(!email){accountMessage("اكتب بريدك الإلكتروني أولاً.");return;}accountMessage("جارٍ إرسال رابط استعادة كلمة المرور...");try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;accountMessage("إذا كان البريد مسجلاً، ستصلك رسالة لاستعادة كلمة المرور. افتحها واتبع التعليمات.");}catch(e){accountMessage("تعذر إرسال رسالة الاستعادة: "+(e.message||"حدث خطأ"));}}
-async function saveNewAccountPassword(){const password=$("newAccountPassword").value;if(password.length<6){accountMessage("كلمة المرور يجب ألا تقل عن 6 أحرف.");return;}const {error}=await db.auth.updateUser({password});if(error){accountMessage("تعذر تحديث كلمة المرور: "+error.message);return;}$("recoverySection").classList.add("hidden");renderAccountState();accountMessage("تم تحديث كلمة المرور بنجاح.");}
-async function loadCustomerProfile(){if(!currentUser)return;let profile=null;const {data,error}=await db.from("customer_profiles").select("full_name,phone,address").eq("user_id",currentUser.id).maybeSingle();if(error)console.warn("تعذر تحميل ملف العميل",error);profile=data||{};const meta=currentUser.user_metadata||{};$("profileName").value=profile.full_name||meta.full_name||"";$("profilePhone").value=profile.phone||meta.phone||"";$("profileAddress").value=profile.address||meta.address||"";$("customerName").value=$("customerName").value||$("profileName").value;$("customerPhone").value=$("customerPhone").value||$("profilePhone").value;$("customerAddress").value=$("customerAddress").value||$("profileAddress").value;}
-async function saveCustomerProfile(){if(!currentUser)return;const profile={user_id:currentUser.id,full_name:$("profileName").value.trim(),phone:$("profilePhone").value.trim(),address:$("profileAddress").value.trim(),updated_at:new Date().toISOString()};if(!profile.full_name){accountMessage("أدخل الاسم الكامل.");return;}$("saveProfile").disabled=true;try{const {error}=await db.from("customer_profiles").upsert(profile,{onConflict:"user_id"});if(error)throw error;await db.auth.updateUser({data:{full_name:profile.full_name,phone:profile.phone,address:profile.address}});$("customerName").value=profile.full_name;$("customerPhone").value=profile.phone;$("customerAddress").value=profile.address;accountMessage("تم حفظ بيانات حسابك.");}catch(e){accountMessage("تعذر حفظ البيانات: "+(e.message||"حدث خطأ"));}finally{$("saveProfile").disabled=false;}}
-async function loadMyOrders(){if(!currentUser)return;$("myOrders").innerHTML='<p style="color:#aaa;font-size:12px">جارٍ تحميل الطلبات...</p>';try{const {data,error}=await db.rpc("my_orders");if(error)throw error;const orders=Array.isArray(data)?data:[];if(!orders.length){$("myOrders").innerHTML='<p style="color:#aaa;font-size:12px">لا توجد طلبات مرتبطة بحسابك حتى الآن.</p>';return;}$("myOrders").innerHTML=orders.map(o=>{const date=o.created_at?new Date(o.created_at).toLocaleDateString("ar"):"";const status=ORDER_LABELS[o.status]||o.status||"قيد المعالجة";const items=Array.isArray(o.items)?o.items.map(i=>`${safe(i.product_name)} × ${Number(i.quantity)||0}`).join("، "):"";return `<div class="account-order"><strong>${safe(o.tracking_code||"طلب")}</strong><br>${safe(status)} · ${safe(date)}<br>${safe(items)}<br><b>${money(o.total_sdg)}</b><br><button class="filter" type="button" data-account-track="${safe(o.tracking_code||"")}">متابعة الطلب</button></div>`;}).join("");document.querySelectorAll("[data-account-track]").forEach(b=>b.onclick=()=>{const code=b.dataset.accountTrack;const phone=$("profilePhone").value.trim();closeAccount();openTracking(code,phone);});}catch(e){console.error(e);$("myOrders").innerHTML='<p style="color:#ffae42;font-size:12px">تعذر تحميل الطلبات. تأكد من تنفيذ إعداد حسابات العملاء في قاعدة البيانات.</p>';}}
-async function logoutAccount(){await db.auth.signOut();currentUser=null;renderAccountState();accountMessage("تم تسجيل الخروج.");}
-db.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;if(event==="PASSWORD_RECOVERY"){$("accountModal").classList.remove("hidden");$("accountLoggedOut").classList.add("hidden");$("accountLoggedIn").classList.add("hidden");$("recoverySection").classList.remove("hidden");accountMessage("أدخل كلمة المرور الجديدة.");}else{renderAccountState();}});
-db.auth.getSession().then(({data})=>{currentUser=data.session?.user||null;renderAccountState();});
-function openImage(src,name){const modal=$("imageModal");if(!modal)return;$("largeProductImage").src=src;$("largeProductImage").alt=name||"صورة المنتج";$("imageModalCaption").textContent=name||"";modal.classList.remove("hidden");}function closeImage(){$("imageModal")?.classList.add("hidden");}
-function openDrawer(){$("drawerBackdrop").classList.remove("hidden");$("sideDrawer").classList.remove("hidden");}function closeDrawer(){$("drawerBackdrop").classList.add("hidden");$("sideDrawer").classList.add("hidden");}
-function chooseCategory(category){selectedCategory=category;document.querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b.dataset.category===category));const labels={all:"كل المنتجات",electronics:"الإلكترونيات",car_accessories:"مستلزمات السيارات",car_parts:"قطع غيار السيارات"};$("productsTitle").textContent="🛍️ "+labels[category];filter="all";document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.filter==="all"));render();closeDrawer();$("productsSection").scrollIntoView({behavior:"smooth"});}
-$("accountOpen").onclick=openAccount;$("drawerAccount")?.addEventListener("click",()=>{closeDrawer();openAccount();});$("accountClose").onclick=closeAccount;$("accountModal").addEventListener("click",e=>{if(e.target.id==="accountModal")closeAccount();});$("loginAccount").onclick=loginAccount;$("registerAccount").onclick=registerAccount;$("resetAccountPassword").onclick=resetAccountPassword;$("saveNewPassword").onclick=saveNewAccountPassword;$("saveProfile").onclick=saveCustomerProfile;$("logoutAccount").onclick=logoutAccount;
-$("search").addEventListener("input",render);document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});$("cartOpen").onclick=openCart;$("navCart").onclick=openCart;$("cartClose").onclick=closeCart;$("checkoutBtn").onclick=checkout;$("menuOpen").onclick=openDrawer;$("navMenu").onclick=openDrawer;$("drawerClose").onclick=closeDrawer;$("drawerBackdrop").onclick=closeDrawer;document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>chooseCategory(b.dataset.category));$("drawerTrack").onclick=()=>{closeDrawer();openTracking();};$("drawerAbout").onclick=()=>{closeDrawer();$("about").scrollIntoView({behavior:"smooth"});};$("navHome").onclick=()=>$("home").scrollIntoView({behavior:"smooth"});$("navAbout").onclick=()=>$("about").scrollIntoView({behavior:"smooth"});$("trackSubmit").onclick=trackOrder;$("trackingClose").onclick=closeTracking;$("trackLastOrder").onclick=()=>openTracking($("lastOrderCode").textContent,$("trackPhone").value);$("imageModalClose")?.addEventListener("click",closeImage);$("imageModal")?.addEventListener("click",e=>{if(e.target.id==="imageModal")closeImage();});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeImage();closeTracking();closeDrawer();closeAccount();}});$("carMakeFilter")?.addEventListener("change",e=>{selectedMake=e.target.value;selectedModel="all";makeModels();render();});$("carModelFilter")?.addEventListener("change",e=>{selectedModel=e.target.value;render();});
-loadProducts();if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
+
+async function checkout() {
+    if (checkoutRunning) return;
+
+    if (!currentUser) {
+        closeCart();
+        openAccount();
+        accountMessage("سجّل الدخول أو أنشئ حساباً جديداً أولاً، ثم أرسل طلب التسعير.");
+        return;
+    }
+
+    const name = $("customerName").value.trim();
+    const phone = $("customerPhone").value.trim();
+    const address = $("customerAddress").value.trim();
+    const rows = getCartRows();
+
+    if (!name || !phone) {
+        showCheckoutMessage("أدخل الاسم ورقم الجوال أولاً.");
+        return;
+    }
+
+    if (!rows.length) {
+        showCheckoutMessage("السلة فارغة.");
+        return;
+    }
+
+    for (const x of rows) {
+        const n = Number(x.product.price_sdg);
+        if (!Number.isFinite(n) || n <= 0) {
+            showCheckoutMessage("يوجد سعر غير صالح. تواصل مع الإدارة.");
+            return;
+        }
+    }
+
+    const total = calculateTotal(rows);
+    const orderId = makeOrderId();
+    const trackingCode = "MK-" + orderId.replace(/-/g, "").slice(0, 10).toUpperCase();
+
+    checkoutRunning = true;
+    $("checkoutBtn").disabled = true;
+    showCheckoutMessage("جارٍ إرسال طلب التسعير...");
+
+    try {
+        const { error: oe } = await db.from("orders").insert({
+            id: orderId,
+            tracking_code: trackingCode,
+            customer_name: name,
+            customer_phone: phone,
+            customer_address: address || null,
+            customer_id: currentUser.id,
+            user_id: currentUser.id,
+            notes: "طلب تسعير من متجر MONKEY",
+            total_sdg: total,
+            status: "new",
+            quote_status: "pending"
+        });
+
+        if (oe) throw new Error("تعذر حفظ الطلب: " + oe.message);
+
+        const items = rows.map(x => ({
+            order_id: orderId,
+            product_id: x.product.id,
+            product_name: x.product.name,
+            quantity: x.quantity,
+            unit_price_sdg: Number(x.product.price_sdg)
+        }));
+
+        const { error: ie } = await db.from("order_items").insert(items);
+
+        if (ie) {
+            showCheckoutMessage(
+                "تم إنشاء الطلب لكن تعذر حفظ تفاصيل القطع. لا تعاود الطلب الآن. رقم التتبع: " + trackingCode
+            );
+            console.error(ie);
+            return;
+        }
+
+        $("lastOrderCode").textContent = trackingCode;
+        $("lastOrderNotice").classList.remove("hidden");
+        $("trackCode").value = trackingCode;
+        $("trackPhone").value = phone;
+
+        cart.clear();
+        updateCartBadge();
+        closeCart();
+
+        showCheckoutMessage("تم إرسال طلب التسعير. سيظهر عرض السعر في حسابك بعد مراجعة الإدارة.");
+        toast("تم إرسال طلب التسعير. رقم التتبع: " + trackingCode);
+
+        await loadMyOrders();
+
+    } catch (e) {
+        console.error(e);
+        showCheckoutMessage(e.message || "حدث خطأ أثناء إرسال طلب التسعير.");
+    } finally {
+        checkoutRunning = false;
+        $("checkoutBtn").disabled = getCartRows().length === 0;
+    }
+}
